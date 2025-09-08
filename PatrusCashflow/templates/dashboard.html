@@ -1,0 +1,191 @@
+{% extends "base.html" %}
+
+{% block title %}Painel - Patrus Transportes{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <h1 class="h3 fw-bold">
+            <i class="fas fa-tachometer-alt text-primary me-2"></i>Painel Financeiro
+        </h1>
+        <p class="text-muted">Visão geral do seu fluxo de caixa</p>
+    </div>
+    <div class="col-auto">
+        <a href="{{ url_for('add_transaction') }}" class="btn btn-primary">
+            <i class="fas fa-plus me-1"></i>Nova Transação
+        </a>
+    </div>
+</div>
+
+<!-- Financial Summary Cards -->
+<div class="row g-4 mb-4">
+    <div class="col-lg-3 col-md-6">
+        <div class="card border-0 bg-body-secondary h-100">
+            <div class="card-body">
+                <div class="d-flex align-items-center">
+                    <div class="flex-shrink-0">
+                        <i class="fas fa-wallet text-primary fa-2x"></i>
+                    </div>
+                    <div class="flex-grow-1 ms-3">
+                        <h6 class="card-title text-muted mb-1">Saldo Total</h6>
+                        <h4 class="mb-0 {% if saldo_total >= 0 %}text-success{% else %}text-danger{% endif %}">
+                            R$ {{ "{:,.2f}".format(saldo_total).replace(',', 'X').replace('.', ',').replace('X', '.') }}
+                        </h4>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-3 col-md-6">
+        <div class="card border-0 bg-body-secondary h-100">
+            <div class="card-body">
+                <div class="d-flex align-items-center">
+                    <div class="flex-shrink-0">
+                        <i class="fas fa-arrow-up text-success fa-2x"></i>
+                    </div>
+                    <div class="flex-grow-1 ms-3">
+                        <h6 class="card-title text-muted mb-1">Entradas</h6>
+                        <h4 class="mb-0 text-success">
+                            R$ {{ "{:,.2f}".format(entradas).replace(',', 'X').replace('.', ',').replace('X', '.') }}
+                        </h4>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-3 col-md-6">
+        <div class="card border-0 bg-body-secondary h-100">
+            <div class="card-body">
+                <div class="d-flex align-items-center">
+                    <div class="flex-shrink-0">
+                        <i class="fas fa-arrow-down text-danger fa-2x"></i>
+                    </div>
+                    <div class="flex-grow-1 ms-3">
+                        <h6 class="card-title text-muted mb-1">Saídas</h6>
+                        <h4 class="mb-0 text-danger">
+                            R$ {{ "{:,.2f}".format(saidas).replace(',', 'X').replace('.', ',').replace('X', '.') }}
+                        </h4>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-3 col-md-6">
+        <div class="card border-0 bg-body-secondary h-100">
+            <div class="card-body">
+                <div class="d-flex align-items-center">
+                    <div class="flex-shrink-0">
+                        <i class="fas fa-calendar-alt text-info fa-2x"></i>
+                    </div>
+                    <div class="flex-grow-1 ms-3">
+                        <h6 class="card-title text-muted mb-1">Saldo do Mês</h6>
+                        <h4 class="mb-0 {% if (entradas_mes - saidas_mes) >= 0 %}text-success{% else %}text-danger{% endif %}">
+                            R$ {{ "{:,.2f}".format(entradas_mes - saidas_mes).replace(',', 'X').replace('.', ',').replace('X', '.') }}
+                        </h4>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Recent Transactions -->
+    <div class="col-lg-8">
+        <div class="card border-0 bg-body-secondary">
+            <div class="card-header bg-transparent border-0">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        <i class="fas fa-clock me-2"></i>Transações Recentes
+                    </h5>
+                    <a href="{{ url_for('transactions') }}" class="btn btn-sm btn-outline-primary">Ver Todas</a>
+                </div>
+            </div>
+            <div class="card-body">
+                {% if recent_transactions %}
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Data</th>
+                                    <th>Descrição</th>
+                                    <th>Categoria</th>
+                                    <th class="text-end">Valor</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for transaction in recent_transactions %}
+                                <tr>
+                                    <td>{{ transaction.transaction_date.strftime('%d/%m/%Y') }}</td>
+                                    <td>
+                                        {{ transaction.description }}
+                                        {% if transaction.vehicle_plate %}
+                                            <small class="text-muted d-block">
+                                                <i class="fas fa-car me-1"></i>{{ transaction.vehicle_plate }}
+                                            </small>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-secondary">{{ transaction.category.name }}</span>
+                                    </td>
+                                    <td class="text-end">
+                                        <span class="{% if transaction.transaction_type == 'entrada' %}text-success{% else %}text-danger{% endif %}">
+                                            {% if transaction.transaction_type == 'entrada' %}+{% else %}-{% endif %}
+                                            R$ {{ "{:,.2f}".format(transaction.amount).replace(',', 'X').replace('.', ',').replace('X', '.') }}
+                                        </span>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="text-center py-4">
+                        <i class="fas fa-inbox text-muted fa-3x mb-3"></i>
+                        <p class="text-muted">Nenhuma transação encontrada</p>
+                        <a href="{{ url_for('add_transaction') }}" class="btn btn-primary">
+                            <i class="fas fa-plus me-1"></i>Adicionar Primeira Transação
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <!-- Top Categories -->
+    <div class="col-lg-4">
+        <div class="card border-0 bg-body-secondary">
+            <div class="card-header bg-transparent border-0">
+                <h5 class="mb-0">
+                    <i class="fas fa-tags me-2"></i>Top Categorias (Mês)
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if top_categories %}
+                    {% for category, total in top_categories %}
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <div>
+                            <span class="fw-medium">{{ category }}</span>
+                        </div>
+                        <div class="text-end">
+                            <span class="text-danger">
+                                R$ {{ "{:,.2f}".format(total).replace(',', 'X').replace('.', ',').replace('X', '.') }}
+                            </span>
+                        </div>
+                    </div>
+                    {% if not loop.last %}<hr class="my-2">{% endif %}
+                    {% endfor %}
+                {% else %}
+                    <div class="text-center py-3">
+                        <i class="fas fa-chart-pie text-muted fa-2x mb-2"></i>
+                        <p class="text-muted small">Dados insuficientes para análise</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

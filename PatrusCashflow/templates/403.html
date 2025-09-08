@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block title %}Erro de Autenticação - Patrus Transportes{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-6 text-center">
+        <div class="py-5">
+            <i class="fas fa-exclamation-triangle text-warning" style="font-size: 4rem;"></i>
+            
+            <h1 class="display-4 fw-bold mt-4 mb-3">Erro de Autenticação</h1>
+            
+            <p class="lead text-muted mb-4">
+                Houve um problema com sua autenticação. Isso pode acontecer por diversos motivos.
+            </p>
+            
+            <div class="card border-0 bg-body-secondary mb-4">
+                <div class="card-body">
+                    <h6 class="text-muted">Possíveis causas:</h6>
+                    <ul class="text-start text-muted">
+                        <li>Sessão expirada</li>
+                        <li>Problemas de conexão</li>
+                        <li>Configuração de autenticação</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="d-grid gap-2 d-md-block">
+                <a href="{{ url_for('index') }}" class="btn btn-primary btn-lg">
+                    <i class="fas fa-home me-2"></i>Voltar ao Início
+                </a>
+                <a href="{{ url_for('replit_auth.login') }}" class="btn btn-outline-primary btn-lg">
+                    <i class="fas fa-sign-in-alt me-2"></i>Tentar Novamente
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

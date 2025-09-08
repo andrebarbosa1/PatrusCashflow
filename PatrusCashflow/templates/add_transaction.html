@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+
+{% block title %}Adicionar Transação - Patrus Transportes{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card border-0 bg-body-secondary">
+            <div class="card-header bg-transparent border-0">
+                <h4 class="mb-0">
+                    <i class="fas fa-plus text-primary me-2"></i>Nova Transação
+                </h4>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    <div class="row g-3">
+                        <!-- Basic Information -->
+                        <div class="col-md-6">
+                            <label for="description" class="form-label">Descrição *</label>
+                            <input type="text" name="description" id="description" class="form-control" required>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <label for="amount" class="form-label">Valor *</label>
+                            <div class="input-group">
+                                <span class="input-group-text">R$</span>
+                                <input type="number" name="amount" id="amount" class="form-control" step="0.01" min="0" required>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <label for="transaction_type" class="form-label">Tipo *</label>
+                            <select name="transaction_type" id="transaction_type" class="form-select" required>
+                                <option value="">Selecione o tipo</option>
+                                <option value="entrada">Entrada</option>
+                                <option value="saida">Saída</option>
+                            </select>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <label for="category_id" class="form-label">Categoria *</label>
+                            <select name="category_id" id="category_id" class="form-select" required>
+                                <option value="">Selecione a categoria</option>
+                                {% for category in categories %}
+                                    <option value="{{ category.id }}">{{ category.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <label for="transaction_date" class="form-label">Data *</label>
+                            <input type="date" name="transaction_date" id="transaction_date" class="form-control" required>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <label for="receipt_number" class="form-label">Número do Recibo/NF</label>
+                            <input type="text" name="receipt_number" id="receipt_number" class="form-control">
+                        </div>
+                        
+                        <!-- Transportation Specific Fields -->
+                        <div class="col-12">
+                            <hr>
+                            <h6 class="text-muted">
+                                <i class="fas fa-truck me-2"></i>Informações de Transporte
+                            </h6>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <label for="vehicle_plate" class="form-label">Placa do Veículo</label>
+                            <input type="text" name="vehicle_plate" id="vehicle_plate" class="form-control" placeholder="ABC-1234">
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <label for="trip_number" class="form-label">Número da Viagem</label>
+                            <input type="text" name="trip_number" id="trip_number" class="form-control">
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <label for="route" class="form-label">Rota</label>
+                            <input type="text" name="route" id="route" class="form-control" placeholder="Origem - Destino">
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <label for="driver_name" class="form-label">Nome do Motorista</label>
+                            <input type="text" name="driver_name" id="driver_name" class="form-control">
+                        </div>
+                        
+                        <div class="col-12">
+                            <label for="notes" class="form-label">Observações</label>
+                            <textarea name="notes" id="notes" class="form-control" rows="3"></textarea>
+                        </div>
+                        
+                        <!-- Action Buttons -->
+                        <div class="col-12">
+                            <hr>
+                            <div class="d-flex gap-2">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-save me-1"></i>Salvar Transação
+                                </button>
+                                <a href="{{ url_for('transactions') }}" class="btn btn-secondary">
+                                    <i class="fas fa-times me-1"></i>Cancelar
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Set today's date as default
+document.addEventListener('DOMContentLoaded', function() {
+    const dateInput = document.getElementById('transaction_date');
+    if (!dateInput.value) {
+        const today = new Date().toISOString().split('T')[0];
+        dateInput.value = today;
+    }
+});
+</script>
+{% endblock %}

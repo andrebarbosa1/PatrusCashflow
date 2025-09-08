@@ -1,0 +1,228 @@
+{% extends "base.html" %}
+
+{% block title %}Relatórios - Patrus Transportes{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <h1 class="h3 fw-bold">
+            <i class="fas fa-chart-bar text-primary me-2"></i>Relatórios Financeiros
+        </h1>
+        <p class="text-muted">Análise detalhada do fluxo de caixa - {{ current_year }}</p>
+    </div>
+</div>
+
+<!-- Monthly Report -->
+<div class="card border-0 bg-body-secondary mb-4">
+    <div class="card-header bg-transparent border-0">
+        <h5 class="mb-0">
+            <i class="fas fa-calendar-alt me-2"></i>Relatório Mensal - {{ current_year }}
+        </h5>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>Mês</th>
+                        <th class="text-end">Entradas</th>
+                        <th class="text-end">Saídas</th>
+                        <th class="text-end">Saldo</th>
+                        <th class="text-center">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for month_data in monthly_data %}
+                    <tr>
+                        <td class="fw-medium">{{ month_data.month_name }}</td>
+                        <td class="text-end text-success">
+                            R$ {{ "{:,.2f}".format(month_data.entradas).replace(',', 'X').replace('.', ',').replace('X', '.') }}
+                        </td>
+                        <td class="text-end text-danger">
+                            R$ {{ "{:,.2f}".format(month_data.saidas).replace(',', 'X').replace('.', ',').replace('X', '.') }}
+                        </td>
+                        <td class="text-end fw-bold {% if month_data.saldo >= 0 %}text-success{% else %}text-danger{% endif %}">
+                            R$ {{ "{:,.2f}".format(month_data.saldo).replace(',', 'X').replace('.', ',').replace('X', '.') }}
+                        </td>
+                        <td class="text-center">
+                            {% if month_data.saldo > 0 %}
+                                <i class="fas fa-arrow-up text-success"></i>
+                            {% elif month_data.saldo < 0 %}
+                                <i class="fas fa-arrow-down text-danger"></i>
+                            {% else %}
+                                <i class="fas fa-minus text-muted"></i>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+                <tfoot class="table-light">
+                    <tr>
+                        <th>Total do Ano</th>
+                        <th class="text-end text-success">
+                            {% set total_entradas = monthly_data | sum(attribute='entradas') %}
+                            R$ {{ "{:,.2f}".format(total_entradas).replace(',', 'X').replace('.', ',').replace('X', '.') }}
+                        </th>
+                        <th class="text-end text-danger">
+                            {% set total_saidas = monthly_data | sum(attribute='saidas') %}
+                            R$ {{ "{:,.2f}".format(total_saidas).replace(',', 'X').replace('.', ',').replace('X', '.') }}
+                        </th>
+                        <th class="text-end fw-bold {% if (total_entradas - total_saidas) >= 0 %}text-success{% else %}text-danger{% endif %}">
+                            R$ {{ "{:,.2f}".format(total_entradas - total_saidas).replace(',', 'X').replace('.', ',').replace('X', '.') }}
+                        </th>
+                        <th></th>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Chart Section -->
+<div class="row g-4 mb-4">
+    <div class="col-lg-8">
+        <div class="card border-0 bg-body-secondary">
+            <div class="card-header bg-transparent border-0">
+                <h5 class="mb-0">
+                    <i class="fas fa-chart-line me-2"></i>Evolução Mensal
+                </h5>
+            </div>
+            <div class="card-body">
+                <canvas id="monthlyChart" height="100"></canvas>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <div class="card border-0 bg-body-secondary">
+            <div class="card-header bg-transparent border-0">
+                <h5 class="mb-0">
+                    <i class="fas fa-info-circle me-2"></i>Resumo Anual
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row g-3 text-center">
+                    <div class="col-12">
+                        <div class="border rounded p-3">
+                            <h6 class="text-muted mb-1">Melhor Mês</h6>
+                            {% set best_month = monthly_data | selectattr('saldo', '>', 0) | list | sort(attribute='saldo', reverse=true) | first %}
+                            {% if best_month %}
+                                <strong class="text-success">{{ best_month.month_name }}</strong>
+                                <div class="small">R$ {{ "{:,.2f}".format(best_month.saldo).replace(',', 'X').replace('.', ',').replace('X', '.') }}</div>
+                            {% else %}
+                                <span class="text-muted">N/A</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="col-12">
+                        <div class="border rounded p-3">
+                            <h6 class="text-muted mb-1">Maior Receita</h6>
+                            {% set best_revenue = monthly_data | sort(attribute='entradas', reverse=true) | first %}
+                            <strong class="text-success">{{ best_revenue.month_name }}</strong>
+                            <div class="small">R$ {{ "{:,.2f}".format(best_revenue.entradas).replace(',', 'X').replace('.', ',').replace('X', '.') }}</div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-12">
+                        <div class="border rounded p-3">
+                            <h6 class="text-muted mb-1">Maior Gasto</h6>
+                            {% set highest_expense = monthly_data | sort(attribute='saidas', reverse=true) | first %}
+                            <strong class="text-danger">{{ highest_expense.month_name }}</strong>
+                            <div class="small">R$ {{ "{:,.2f}".format(highest_expense.saidas).replace(',', 'X').replace('.', ',').replace('X', '.') }}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Action Buttons -->
+<div class="row">
+    <div class="col">
+        <div class="d-flex gap-2">
+            <a href="{{ url_for('transactions') }}" class="btn btn-primary">
+                <i class="fas fa-list me-1"></i>Ver Todas as Transações
+            </a>
+            <a href="{{ url_for('add_transaction') }}" class="btn btn-outline-primary">
+                <i class="fas fa-plus me-1"></i>Nova Transação
+            </a>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+// Monthly Chart
+const ctx = document.getElementById('monthlyChart').getContext('2d');
+const monthlyChart = new Chart(ctx, {
+    type: 'line',
+    data: {
+        labels: [
+            {% for month_data in monthly_data %}
+                '{{ month_data.month_name }}'{% if not loop.last %},{% endif %}
+            {% endfor %}
+        ],
+        datasets: [{
+            label: 'Entradas',
+            data: [
+                {% for month_data in monthly_data %}
+                    {{ month_data.entradas }}{% if not loop.last %},{% endif %}
+                {% endfor %}
+            ],
+            borderColor: 'rgb(25, 135, 84)',
+            backgroundColor: 'rgba(25, 135, 84, 0.1)',
+            tension: 0.1
+        }, {
+            label: 'Saídas',
+            data: [
+                {% for month_data in monthly_data %}
+                    {{ month_data.saidas }}{% if not loop.last %},{% endif %}
+                {% endfor %}
+            ],
+            borderColor: 'rgb(220, 53, 69)',
+            backgroundColor: 'rgba(220, 53, 69, 0.1)',
+            tension: 0.1
+        }, {
+            label: 'Saldo',
+            data: [
+                {% for month_data in monthly_data %}
+                    {{ month_data.saldo }}{% if not loop.last %},{% endif %}
+                {% endfor %}
+            ],
+            borderColor: 'rgb(13, 110, 253)',
+            backgroundColor: 'rgba(13, 110, 253, 0.1)',
+            tension: 0.1
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            title: {
+                display: true,
+                text: 'Fluxo de Caixa Mensal - {{ current_year }}'
+            },
+            legend: {
+                position: 'top',
+            }
+        },
+        scales: {
+            y: {
+                beginAtZero: true,
+                ticks: {
+                    callback: function(value, index, values) {
+                        return 'R$ ' + value.toLocaleString('pt-BR');
+                    }
+                }
+            }
+        },
+        interaction: {
+            intersect: false,
+            mode: 'index'
+        }
+    }
+});
+</script>
+{% endblock %}

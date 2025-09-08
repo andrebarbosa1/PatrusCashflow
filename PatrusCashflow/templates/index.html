@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="text-center py-5">
+            <div class="mb-4">
+                <i class="fas fa-truck text-primary" style="font-size: 4rem;"></i>
+            </div>
+            
+            <h1 class="display-4 fw-bold text-primary mb-3">Patrus Transportes</h1>
+            <h2 class="h4 text-muted mb-4">Sistema de Controle de Fluxo de Caixa</h2>
+            
+            <p class="lead mb-4">
+                Gerencie suas finanças de transporte de forma eficiente e organizada. 
+                Controle entradas, saídas e tenha relatórios completos de sua operação.
+            </p>
+            
+            <div class="row g-4 mb-5">
+                <div class="col-md-4">
+                    <div class="card h-100 border-0 bg-body-secondary">
+                        <div class="card-body text-center">
+                            <i class="fas fa-chart-line text-success mb-3" style="font-size: 2rem;"></i>
+                            <h5>Controle Financeiro</h5>
+                            <p class="text-muted small">Acompanhe entradas e saídas em tempo real</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-4">
+                    <div class="card h-100 border-0 bg-body-secondary">
+                        <div class="card-body text-center">
+                            <i class="fas fa-route text-info mb-3" style="font-size: 2rem;"></i>
+                            <h5>Gestão de Viagens</h5>
+                            <p class="text-muted small">Organize custos por veículo e rota</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-4">
+                    <div class="card h-100 border-0 bg-body-secondary">
+                        <div class="card-body text-center">
+                            <i class="fas fa-file-alt text-warning mb-3" style="font-size: 2rem;"></i>
+                            <h5>Relatórios</h5>
+                            <p class="text-muted small">Análises detalhadas e insights financeiros</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="d-grid gap-2 d-md-block">
+                <a href="{{ url_for('local_login') }}" class="btn btn-primary btn-lg px-5">
+                    <i class="fas fa-sign-in-alt me-2"></i>Entrar no Sistema
+                </a>
+               
+            </div>
+            
+            <div class="mt-4">
+                <p class="text-muted small">
+                    Acesso seguro e personalizado para cada usuário
+                </p>
+                <p class="text-muted small">
+                    Desenvolvido por "Andre Barbosa" versao 1.0
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

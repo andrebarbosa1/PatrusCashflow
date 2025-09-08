@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+
+{% block title %}Adicionar Usuário - Patrus Transportes{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card border-0 bg-body-secondary">
+            <div class="card-header bg-transparent border-0">
+                <h4 class="mb-0">
+                    <i class="fas fa-user-plus text-primary me-2"></i>Novo Usuário
+                </h4>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label for="email" class="form-label">Email *</label>
+                            <input type="email" name="email" id="email" class="form-control" required>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <label for="password" class="form-label">Senha *</label>
+                            <input type="password" name="password" id="password" class="form-control" minlength="6" required>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <label for="first_name" class="form-label">Nome *</label>
+                            <input type="text" name="first_name" id="first_name" class="form-control" required>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <label for="last_name" class="form-label">Sobrenome *</label>
+                            <input type="text" name="last_name" id="last_name" class="form-control" required>
+                        </div>
+                        
+                        <div class="col-12">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="is_admin" id="is_admin">
+                                <label class="form-check-label" for="is_admin">
+                                    <i class="fas fa-crown text-warning me-1"></i>
+                                    Usuário Administrador
+                                </label>
+                                <div class="form-text">
+                                    Administradores têm acesso completo ao sistema e podem gerenciar outros usuários.
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-12">
+                            <hr>
+                            <div class="d-flex gap-2">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-save me-1"></i>Criar Usuário
+                                </button>
+                                <a href="{{ url_for('admin_users') }}" class="btn btn-secondary">
+                                    <i class="fas fa-times me-1"></i>Cancelar
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

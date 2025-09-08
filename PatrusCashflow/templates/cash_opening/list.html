@@ -1,0 +1,225 @@
+{% extends "base.html" %}
+
+{% block title %}Abertura de Caixa - Patrus Transportes{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <h1 class="h3 fw-bold">
+            <i class="fas fa-cash-register text-primary me-2"></i>Controle de Caixa
+        </h1>
+        <p class="text-muted">Abertura e fechamento diário do caixa</p>
+    </div>
+    <div class="col-auto">
+        {% if not today_opening %}
+            <a href="{{ url_for('add_cash_opening') }}" class="btn btn-primary">
+                <i class="fas fa-plus me-1"></i>Abrir Caixa Hoje
+            </a>
+        {% else %}
+            <span class="badge bg-success fs-6">
+                <i class="fas fa-check me-1"></i>Caixa de hoje já aberto
+            </span>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Today's Cash Opening -->
+{% if today_opening %}
+<div class="card border-0 bg-body-secondary mb-4">
+    <div class="card-header bg-transparent border-0">
+        <h5 class="mb-0">
+            <i class="fas fa-calendar-day me-2"></i>Caixa de Hoje - {{ today_opening.opening_date.strftime('%d/%m/%Y') }}
+        </h5>
+    </div>
+    <div class="card-body">
+        <div class="row g-3">
+            <div class="col-md-3">
+                <div class="text-center">
+                    <h6 class="text-muted mb-1">Abertura</h6>
+                    <h4 class="text-info">
+                        R$ {{ "{:,.2f}".format(today_opening.opening_balance).replace(',', 'X').replace('.', ',').replace('X', '.') }}
+                    </h4>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="text-center">
+                    <h6 class="text-muted mb-1">Atual</h6>
+                    {% set current_balance = today_opening.calculate_closing_balance() %}
+                    <h4 class="{% if current_balance >= 0 %}text-success{% else %}text-danger{% endif %}">
+                        R$ {{ "{:,.2f}".format(current_balance).replace(',', 'X').replace('.', ',').replace('X', '.') }}
+                    </h4>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="text-center">
+                    <h6 class="text-muted mb-1">Status</h6>
+                    {% if today_opening.is_closed %}
+                        <span class="badge bg-danger fs-6">Fechado</span>
+                    {% else %}
+                        <span class="badge bg-success fs-6">Aberto</span>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="text-center">
+                    {% if not today_opening.is_closed %}
+                        <form method="POST" action="{{ url_for('close_cash_opening', opening_id=today_opening.id) }}" style="display: inline;">
+                            <button type="submit" class="btn btn-outline-danger btn-sm" 
+                                    onclick="return confirm('Tem certeza que deseja fechar o caixa de hoje?')">
+                                <i class="fas fa-lock me-1"></i>Fechar Caixa
+                            </button>
+                        </form>
+                    {% else %}
+                        <h6 class="text-muted mb-1">Fechamento</h6>
+                        <h5 class="{% if today_opening.closing_balance >= 0 %}text-success{% else %}text-danger{% endif %}">
+                            R$ {{ "{:,.2f}".format(today_opening.closing_balance).replace(',', 'X').replace('.', ',').replace('X', '.') }}
+                        </h5>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        {% if today_opening.notes %}
+        <div class="mt-3">
+            <small class="text-muted">
+                <strong>Observações:</strong> {{ today_opening.notes }}
+            </small>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endif %}
+
+<!-- Cash Opening History -->
+<div class="card border-0 bg-body-secondary">
+    <div class="card-header bg-transparent border-0">
+        <h5 class="mb-0">
+            <i class="fas fa-history me-2"></i>Histórico de Caixa
+        </h5>
+    </div>
+    <div class="card-body">
+        {% if openings.items %}
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>Data</th>
+                            <th class="text-end">Abertura</th>
+                            <th class="text-end">Fechamento</th>
+                            <th class="text-end">Diferença</th>
+                            <th class="text-center">Status</th>
+                            <th class="text-center">Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for opening in openings.items %}
+                        <tr>
+                            <td>
+                                <strong>{{ opening.opening_date.strftime('%d/%m/%Y') }}</strong>
+                                {% if opening.notes %}
+                                    <br><small class="text-muted">{{ opening.notes }}</small>
+                                {% endif %}
+                            </td>
+                            <td class="text-end text-info">
+                                R$ {{ "{:,.2f}".format(opening.opening_balance).replace(',', 'X').replace('.', ',').replace('X', '.') }}
+                            </td>
+                            <td class="text-end">
+                                {% if opening.is_closed %}
+                                    <span class="{% if opening.closing_balance >= 0 %}text-success{% else %}text-danger{% endif %}">
+                                        R$ {{ "{:,.2f}".format(opening.closing_balance).replace(',', 'X').replace('.', ',').replace('X', '.') }}
+                                    </span>
+                                {% else %}
+                                    <span class="text-muted">-</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-end">
+                                {% if opening.is_closed %}
+                                    {% set difference = opening.closing_balance - opening.opening_balance %}
+                                    <span class="{% if difference >= 0 %}text-success{% else %}text-danger{% endif %}">
+                                        {% if difference >= 0 %}+{% endif %}
+                                        R$ {{ "{:,.2f}".format(difference).replace(',', 'X').replace('.', ',').replace('X', '.') }}
+                                    </span>
+                                {% else %}
+                                    <span class="text-muted">-</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-center">
+                                {% if opening.is_closed %}
+                                    <span class="badge bg-danger">Fechado</span>
+                                {% else %}
+                                    <span class="badge bg-success">Aberto</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-center">
+                                {% if not opening.is_closed %}
+                                    <form method="POST" action="{{ url_for('close_cash_opening', opening_id=opening.id) }}" style="display: inline;">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger" 
+                                                onclick="return confirm('Tem certeza que deseja fechar este caixa?')">
+                                            <i class="fas fa-lock"></i>
+                                        </button>
+                                    </form>
+                                {% else %}
+                                    <span class="text-muted">-</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- Pagination -->
+            {% if openings.pages > 1 %}
+                <nav aria-label="Paginação" class="mt-4">
+                    <ul class="pagination justify-content-center">
+                        {% if openings.has_prev %}
+                            <li class="page-item">
+                                <a class="page-link" href="{{ url_for('cash_opening_list', page=openings.prev_num) }}">
+                                    <i class="fas fa-chevron-left"></i>
+                                </a>
+                            </li>
+                        {% endif %}
+                        
+                        {% for page_num in openings.iter_pages() %}
+                            {% if page_num %}
+                                {% if page_num != openings.page %}
+                                    <li class="page-item">
+                                        <a class="page-link" href="{{ url_for('cash_opening_list', page=page_num) }}">
+                                            {{ page_num }}
+                                        </a>
+                                    </li>
+                                {% else %}
+                                    <li class="page-item active">
+                                        <span class="page-link">{{ page_num }}</span>
+                                    </li>
+                                {% endif %}
+                            {% else %}
+                                <li class="page-item disabled">
+                                    <span class="page-link">…</span>
+                                </li>
+                            {% endif %}
+                        {% endfor %}
+                        
+                        {% if openings.has_next %}
+                            <li class="page-item">
+                                <a class="page-link" href="{{ url_for('cash_opening_list', page=openings.next_num) }}">
+                                    <i class="fas fa-chevron-right"></i>
+                                </a>
+                            </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+            {% endif %}
+        {% else %}
+            <div class="text-center py-5">
+                <i class="fas fa-cash-register text-muted fa-4x mb-3"></i>
+                <h4 class="text-muted">Nenhuma abertura de caixa encontrada</h4>
+                <p class="text-muted">Comece registrando a abertura do caixa de hoje.</p>
+                <a href="{{ url_for('add_cash_opening') }}" class="btn btn-primary">
+                    <i class="fas fa-plus me-1"></i>Abrir Caixa
+                </a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
